@@ -3,8 +3,9 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { api } from './api';
+import { DEMO } from './demo';
 
-Notifications.setNotificationHandler({
+if (Platform.OS !== 'web') Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: true,
     shouldSetBadge: true,
@@ -17,6 +18,7 @@ let tokenAtual: string | null = null;
 
 /** Pede permissão, cria os canais (Android) e manda o token deste celular ao servidor. */
 export async function ativarNotificacoes(): Promise<string> {
+  if (DEMO || Platform.OS === 'web') return '';
   if (!Device.isDevice) throw new Error('As notificações só funcionam num celular de verdade.');
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('atendimentos', {

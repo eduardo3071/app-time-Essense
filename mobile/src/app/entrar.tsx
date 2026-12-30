@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { base, cor } from '@/lib/estilo';
+import { DEMO } from '@/lib/demo';
+import { useSessao } from '@/lib/sessao';
 import { supabase } from '@/lib/supabase';
 
 export default function Entrar() {
@@ -9,9 +11,11 @@ export default function Entrar() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const { entrarDemo } = useSessao();
 
   async function entrar() {
     setErro('');
+    if (DEMO) return entrarDemo();
     setEnviando(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: senha });
     setEnviando(false);
@@ -34,6 +38,7 @@ export default function Entrar() {
         <TextInput style={base.campo} placeholder="E-mail" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
         <TextInput style={base.campo} placeholder="Senha" secureTextEntry autoComplete="password" value={senha} onChangeText={setSenha} onSubmitEditing={entrar} />
         {!!erro && <Text style={base.erro}>{erro}</Text>}
+        {DEMO && <Text style={base.suave}>Demonstração: digite qualquer e-mail e senha.</Text>}
         <Pressable style={[base.botao, enviando && { opacity: 0.6 }]} onPress={entrar} disabled={enviando || !email || !senha}>
           <Text style={base.botaoTexto}>{enviando ? 'Entrando…' : 'Entrar'}</Text>
         </Pressable>

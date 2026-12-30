@@ -2,14 +2,14 @@ import { router, Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { cor } from '@/lib/estilo';
 import { SessaoProvider, useSessao } from '@/lib/sessao';
 
 /** Tocar na notificação abre o atendimento. */
 function useAbrirPelaNotificacao(logado: boolean) {
   useEffect(() => {
-    if (!logado) return;
+    if (!logado || Platform.OS === 'web') return;
     function abrir(n: Notifications.Notification) {
       const id = Number(n.request.content.data?.atendimentoId);
       if (id) {

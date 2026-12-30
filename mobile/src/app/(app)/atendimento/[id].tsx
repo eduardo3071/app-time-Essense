@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { api } from '@/lib/api';
+import { DEMO, demo } from '@/lib/demo';
 import { base, cor } from '@/lib/estilo';
 import { useSessao } from '@/lib/sessao';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +16,10 @@ export default function Detalhe() {
   const [enviando, setEnviando] = useState(false);
 
   const carregar = useCallback(async () => {
+    if (DEMO) {
+      const d = demo.um(Number(id));
+      return d ? setA(d) : setErro('Atendimento não encontrado.');
+    }
     const { data, error } = await supabase.from('atendimentos').select('*').eq('id', Number(id)).maybeSingle();
     if (error || !data) setErro('Atendimento não encontrado ou de outro setor.');
     else setA(data as Atendimento);

@@ -2,6 +2,7 @@ import { router, Stack } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { api } from '@/lib/api';
+import { DEMO, demo } from '@/lib/demo';
 import { base, cor } from '@/lib/estilo';
 import { ativarNotificacoes } from '@/lib/notificacoes';
 import { useSessao } from '@/lib/sessao';
@@ -20,6 +21,10 @@ export default function Lista() {
 
   // O banco só devolve atendimentos dos setores da pessoa (regra de acesso no Supabase).
   const carregar = useCallback(async () => {
+    if (DEMO) {
+      setItens(demo.lista());
+      return setCarregando(false);
+    }
     const { data, error } = await supabase.from('atendimentos').select('*').order('created_at', { ascending: false }).limit(200);
     if (error) setAviso('Não foi possível carregar. Puxe para atualizar.');
     else setItens((data ?? []) as Atendimento[]);
@@ -30,6 +35,12 @@ export default function Lista() {
     carregar();
     api.eu().then(setEu).catch((e: Error) => setAviso(e.message));
     ativarNotificacoes().catch((e: Error) => setAviso(e.message));
+    if (DEMO) {
+      const parar = demo.ouvir(() => setItens(demo.lista()));
+      return () => {
+        parar();
+      };
+    }
     const canal = supabase
       .channel('atendimentos')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'atendimentos' }, () => carregar())

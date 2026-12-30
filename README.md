@@ -15,6 +15,10 @@ Cliente → WhatsApp da Essense → n8n (triagem + pedido + resumo da IA)
 | [`backend/`](backend) | API em Kotlin (Ktor 3, Java 21), em contêiner Docker |
 | [`supabase/`](supabase) | Banco: tabelas, regras de acesso por setor e como cadastrar pessoas |
 
+![Telas do app](docs/telas.png)
+
+**Ver sem servidor (modo demonstração):** `EXPO_PUBLIC_DEMO=1 npx expo start` mostra as telas reais com clientes fictícios, sem login de verdade.
+
 ## Como a separação por setor é garantida
 
 - **No banco (RLS):** o app só consegue ler atendimentos dos setores da pessoa logada. Pessoa desativada não vê nada. O app não grava nada direto no banco.
